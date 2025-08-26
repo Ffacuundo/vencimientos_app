@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>TATA Vencimientos</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f5f5f5;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      background-color: #c8102e;
+      color: white;
+      padding: 10px 20px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+    }
+    header img.logo {
+      width: 50px;
+      height: auto;
+      background-color: white;
+      padding: 4px;
+      border-radius: 6px;
+      margin-right: 15px;
+    }
+    header h1 {
+      flex-grow: 1;
+      text-align: center;
+      margin: 0;
+      font-size: 22px;
+    }
+    main {
+      padding: 90px 20px 20px;
+    }
+    .hidden {
+      display: none;
+    }
+    .menu, .section, .subsection {
+      text-align: center;
+    }
+    h2 {
+      margin-bottom: 20px;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 8px;
+      border: none;
+      border-radius: 6px;
+      background-color: #c8102e;
+      color: white;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    button:hover {
+      background-color: #a50d24;
+    }
+    .product {
+      background: white;
+      padding: 10px;
+      margin: 10px auto;
+      border-radius: 6px;
+      max-width: 400px;
+      text-align: left;
+    }
+    .product h4 {
+      margin: 5px 0;
+    }
+    input, select {
+      padding: 6px;
+      margin: 6px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+    }
+    .error {
+      color: red;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="logo.svg" alt="Logo TATA" class="logo">
+    <h1>Local 144 Hiper Canelones</h1>
+  </header>
+
+  <main>
+    <!-- LOGIN -->
+    <section id="login-section">
+      <h2>Ingreso de trabajador</h2>
+      <input type="text" id="cedula" placeholder="Cédula"><br>
+      <input type="password" id="password" placeholder="Contraseña"><br>
+      <button onclick="login()">Ingresar</button>
+      <div id="login-error" class="error"></div>
+    </section>
+
+    <!-- MENÚ PRINCIPAL -->
+    <section id="main-menu" class="hidden menu">
+      <h2 id="welcome"></h2>
+      <button onclick="showSection('frescos')">Frescos</button>
+      <button onclick="showSection('secos')">Secos</button>
+    </section>
+
+    <!-- FRESCOS -->
+    <section id="frescos" class="hidden section">
+      <h2>Frescos</h2>
+      <button onclick="showSubsection('lacteos')">Lácteos</button>
+      <button onclick="showSubsection('jugos')">Jugos</button>
+      <button onclick="showSubsection('congelados')">Congelados</button>
+      <button onclick="showSubsection('pastas')">Pastas</button>
+      <button onclick="showSubsection('postres')">Postres</button>
+      <button onclick="showSubsection('panes')">Panes</button>
+      <button onclick="showSubsection('panchos')">Panchos</button>
+      <button onclick="showSubsection('fiambreria')">Fiambrería</button>
+      <button onclick="showSubsection('carniceria')">Carnicería</button><br>
+      <button onclick="goBack('main-menu')">Volver</button>
+    </section>
+
+    <!-- SECOS -->
+    <section id="secos" class="hidden section">
+      <h2>Secos</h2>
+      <button onclick="showSubsection('arroz')">Arroz</button>
+      <button onclick="showSubsection('fideos')">Fideos</button>
+      <button onclick="showSubsection('galletitas')">Galletitas</button>
+      <button onclick="showSubsection('aceite')">Aceite</button>
+      <button onclick="showSubsection('enlatados')">Enlatados</button><br>
+      <button onclick="goBack('main-menu')">Volver</button>
+    </section>
+
+    <!-- SUBSECCIONES -->
+    <section id="subsection" class="hidden subsection">
+      <h2 id="subsection-title"></h2>
+      <button onclick="addProduct()">➕ Agregar producto</button>
+      <div id="product-list"></div>
+      <button onclick="goBack(currentSection)">Volver</button>
+    </section>
+  </main>
+
+  <script>
+    const correctCedula = "55163029";
+    const correctPassword = "55163029";
+    let currentSection = null;
+    let currentSubsection = null;
+
+    function login() {
+      const cedula = document.getElementById("cedula").value;
+      const password = document.getElementById("password").value;
+      const error = document.getElementById("login-error");
+
+      if (cedula !== correctCedula) {
+        error.textContent = "Trabajador no encontrado";
+        return;
+      }
+      if (password !== correctPassword) {
+        error.textContent = "La contraseña no es correcta";
+        return;
+      }
+      error.textContent = "";
+      document.getElementById("login-section").classList.add("hidden");
+      document.getElementById("main-menu").classList.remove("hidden");
+      document.getElementById("welcome").textContent = "Bienvenido Facundo Tornielli";
+    }
+
+    function showSection(sectionId) {
+      document.getElementById("main-menu").classList.add("hidden");
+      document.getElementById(sectionId).classList.remove("hidden");
+      currentSection = sectionId;
+    }
+
+    function showSubsection(subId) {
+      document.querySelectorAll(".section").forEach(s => s.classList.add("hidden"));
+      document.getElementById("subsection").classList.remove("hidden");
+      document.getElementById("subsection-title").textContent = subId.charAt(0).toUpperCase() + subId.slice(1);
+      currentSubsection = subId;
+      renderProducts();
+    }
+
+    function goBack(sectionId) {
+      document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
+      document.getElementById(sectionId).classList.remove("hidden");
+    }
+
+    function addProduct() {
+      const name = prompt("Ingrese el nombre del producto:");
+      if (!name) return;
+      let products = JSON.parse(localStorage.getItem(currentSubsection)) || [];
+      products.push({ name: name, dates: [] });
+      localStorage.setItem(currentSubsection, JSON.stringify(products));
+      renderProducts();
+    }
+
+    function addDate(index) {
+      const date = prompt("Ingrese la fecha de vencimiento (YYYY-MM-DD):");
+      if (!date) return;
+      let products = JSON.parse(localStorage.getItem(currentSubsection)) || [];
+      products[index].dates.push(date);
+      localStorage.setItem(currentSubsection, JSON.stringify(products));
+      renderProducts();
+    }
+
+    function deleteProduct(index) {
+      let products = JSON.parse(localStorage.getItem(currentSubsection)) || [];
+      products.splice(index, 1);
+      localStorage.setItem(currentSubsection, JSON.stringify(products));
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const container = document.getElementById("product-list");
+      container.innerHTML = "";
+      let products = JSON.parse(localStorage.getItem(currentSubsection)) || [];
+      products.forEach((p, i) => {
+        const div = document.createElement("div");
+        div.className = "product";
+        div.innerHTML = `
+          <h4>${p.name}</h4>
+          <p>Fechas: ${p.dates.join(", ") || "Ninguna"}</p>
+          <button onclick="addDate(${i})">➕ Agregar fecha</button>
+          <button onclick="deleteProduct(${i})">❌ Eliminar producto</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+  </script>
+</body>
+</html>
